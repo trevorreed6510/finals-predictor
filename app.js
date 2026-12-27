@@ -758,6 +758,17 @@ const renew = async () => {
 document.addEventListener('visibilitychange', renew);
 setInterval(renew, HOUR);
 $('fresh').addEventListener('click', () => location.reload());
+// publish.sh stamps the page with a version. When the site itself has changed, reload into the new one, once per version so it can't loop.
+const VERSION = document.querySelector('script[src^="app.js?v="]')?.getAttribute('src');
+const upgrade = async () => {
+  if (document.hidden || !VERSION) return;
+  try {
+    const now = (await (await fetch('./', {cache: 'no-cache'})).text()).match(/app\.js\?v=\w+/)?.[0];
+    if (now && now !== VERSION && sessionStorage.getItem('nba-version') !== now) { sessionStorage.setItem('nba-version', now); location.reload(); }
+  } catch (e) { console.error(e); }
+};
+document.addEventListener('visibilitychange', upgrade);
+upgrade();
 
 const saved = get('predictions.json').catch(e => console.error(e)), pages = get('teams.json');
 pages.catch(() => {}); // reported below
