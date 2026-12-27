@@ -277,10 +277,10 @@ ${p.hurt.length ? fold(t + '-hurt', 'Injury report', p.hurt.length + (p.hurt.len
 // Game screens. Pairs are always [away, home].
 const G = {};
 let Q;
-const vs = (label, a, b, av, bv, better, note = '', {top = Math.max(Math.abs(av), Math.abs(bv)) || 1, under = []} = {}) => {
-  // Both bars share one scale, set by the larger side unless `top` says what a full bar is. The better side is gold. `under` is small type below each side.
-  const small = v => v ? `<small>${esc(v)}</small>` : '', win = av === bv ? '' : (better === 'low' ? av < bv : av > bv) ? 'a' : 'b';
-  return `<div class="duel ${win && 'win-' + win}"><b>${esc(a)}${small(under[0])}</b><span>${esc(label)}${small(note)}</span><b>${esc(b)}${small(under[1])}</b><div class="track"><i style="width:${Math.abs(av) / top * 100}%"></i></div><div class="track"><i style="width:${Math.abs(bv) / top * 100}%"></i></div></div>`;
+const vs = (label, a, b, av, bv, better, note = '') => {
+  // Bars share one scale; the better side is gold.
+  const top = Math.max(Math.abs(av), Math.abs(bv)) || 1, win = av === bv ? '' : (better === 'low' ? av < bv : av > bv) ? 'a' : 'b';
+  return `<div class="duel ${win && 'win-' + win}"><b>${esc(a)}</b><span>${esc(label)}${note ? `<small>${esc(note)}</small>` : ''}</span><b>${esc(b)}</b><div class="track"><i style="width:${Math.abs(av) / top * 100}%"></i></div><div class="track"><i style="width:${Math.abs(bv) / top * 100}%"></i></div></div>`;
 };
 const chanceChart = (c, names) => {
   // Home chance to win, 0 to 1; the middle line is an even game.
@@ -337,15 +337,12 @@ const recapView = ({g, home, away}, r) => {
 ${versus(away, home, g, r.score)}<section class="in"><h2>Top players</h2><div class="two">${r.stars.map((s, i) => `<div><h3>${esc(names[i])}</h3>${s.map(p => `<div class="row pair"><span>${esc(p[0])}<small>${[p[4] && `${p[4]} steal${p[4] > 1 ? 's' : ''}`, p[5] && `${p[5]} block${p[5] > 1 ? 's' : ''}`, `${p[6]} minutes`].filter(Boolean).join(', ')}</small></span><b>${p[1]} pts, ${p[2]} reb, ${p[3]} ast</b></div>`).join('')}</div>`).join('')}</div></section>
 <section class="in">${fold(g.id + '-stats', 'Team stats', `Shooting: ${S.fg.map(v => pct(rate(v))).join(' and ')}`, `<div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows.map(([label, k, share, better]) => vs(label, txt(S[k][0], share), txt(S[k][1], share), share ? rate(S[k][0]) : S[k][0], share ? rate(S[k][1]) : S[k][1], better, share ? S[k].map(v => pct(rate(v))).join(' and ') : '')).join('')}`)}</section><section class="in soft"><p>Box score from ESPN.</p></section>`;
 };
-// Each offense beside what the defense it faces allows, so the two numbers in a row measure the same thing. Big type is league rank, small type is the number.
-// A defense's rebounding is stored as the share it collects; the rest is what it allows.
-const FACE = [['Scoring', 'Points per 100 possessions', 'off', 'def'], ['Shooting', 'Field goal rate, threes count extra', 'efg', 'oefg'], ['Turnovers', 'Possessions lost to a turnover', 'tovr', 'otovr'],
-  ['Offensive rebounds', 'Share of missed shots recovered', 'orb', 'drb', v => 1 - v], ['Free throws', 'Made per 100 shots', 'ftr', 'oftr']];
-const attack = (x, y) => `<div><h3>When the ${esc(nm(x))} have the ball</h3><div class="sidehead"><b>${esc(nm(x))} offense</b><b>${esc(nm(y))} defense</b></div>${FACE.map(([label, what, k, j, allowed = v => v]) => {
-  const f = P.advanced.find(m => m[0] === k)[3], [v, r] = P.teams[x].stats[k], [u, q] = P.teams[y].stats[j];
-  return vs(label, nth(r), nth(q), 31 - r, 31 - q, 'high', what, {top: 30, under: [fmt(v, f), `${fmt(allowed(u), f)} ${k === 'tovr' ? 'forced' : 'allowed'}`]});
+// One short list: where each team ranks in the league, with the better rank in gold.
+const FACE = [['Offense', 'off'], ['Defense', 'def'], ['Shooting', 'efg'], ['Avoiding turnovers', 'tovr'], ['Offensive rebounds', 'orb']];
+const compare = (a, b) => `<p class="soft">League rank out of 30. Gold is better.</p><div class="ranks"><div class="sidehead"><b>${esc(nm(a))}</b><b>${esc(nm(b))}</b></div>${FACE.map(([label, k]) => {
+  const r = P.teams[a].stats[k][1], q = P.teams[b].stats[k][1];
+  return `<div class="duel bare ${r < q ? 'win-a' : r > q ? 'win-b' : ''}"><b>${nth(r)}</b><span>${label}</span><b>${nth(q)}</b></div>`;
 }).join('')}</div>`;
-const compare = (a, b) => `<p class="soft">Big numbers are league ranks out of 30, where 1st is best. The season average is underneath. A longer bar is a better rank, and gold marks the better-ranked side.</p><div class="two">${attack(a, b)}${attack(b, a)}</div><a class="more" href="#stats">What these measure, on the stats page <span aria-hidden="true">\u2192</span></a>`;
 // Who is out or doubtful for both teams, and what the model thinks each absence costs.
 const cost = r => r.worth < .1 ? 'little impact' : `worth ${points(r.worth)}`;
 const absent = (a, b) => `<section class="in"><h2>Out or questionable</h2><p class="soft">From today's injury report. Points are what the team loses if he sits.</p><div class="two">${[a, b].map(t => { const l = P.teams[t].hurt; return `<div><h3>${esc(nm(t))}</h3>${l.length ? l.map(r => `<div class="row pair"><span>${esc(r.name)}<small>${esc([r.status, r.what && `${r.what.toLowerCase()} injury`, r.back && back(r).replace('back', 'expected')].filter(Boolean).join(', '))}</small></span><b>${cost(r)}</b></div>`).join('') : '<p>No one listed.</p>'}</div>`; }).join('')}</div></section>`;
