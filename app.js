@@ -91,8 +91,6 @@ const home = () => {
   $('today').textContent = !mv.length ? '' : (rose || fell ? `Since ${short(d.prev)}, ` : 'Little has changed since yesterday: ') + (rose || fell ? [rose && `the ${nm(up)} gained the most (${pt(T[up].day)} points)`, fell && `the ${nm(dn)} lost the most (${pt(T[dn].day)}${rose ? '' : ' points'})`].filter(Boolean).join(' and ') + '.' : 'no team\'s title odds moved a full point.');
   const first = d.history.findIndex(e => !e.backfilled);
   $('cnote').textContent = first > 0 ? `Dashed lines, before ${short(d.history[first].date)}, were worked out afterward from the games played by then. They weren't published at the time.` : '';
-  $('how').textContent = `Each team is rated on its point margins, adjusted for opponents, home court, rest and who was playing. The model then plays out the rest of the season, the play-in and every best-of-seven series ${d.runs.toLocaleString('en-US')} times and counts who wins. Injured players are left out until the date ESPN expects them back. Odds update each morning, not during games.`;
-  $('how2').textContent = `A player's worth comes from his box scores: how much he produces beyond a fringe player, times his usual minutes. Teams start the season partway from last year's rating. Seeding follows the NBA's tiebreakers. In a series, the better seed hosts games 1, 2, 5 and 7. The chance to win a series allows for the ratings themselves being off. On 5,701 games from 2019 to 2023, it picked 65% of winners. Its late-December favorite won 6 of 13 past titles, the same as picking the best record, so even the top pick loses more often than not. Coaching, rest days for stars and future trades aren't counted. Data comes from ESPN.`;
   const more = open => { $('odds').classList.toggle('short', !open); $('all').setAttribute('aria-expanded', open); $('all').textContent = open ? 'Show fewer teams' : `Show all ${inIt.length} teams`; };
   $('all').hidden = inIt.length <= 8; more(inIt.length <= 8);
   $('all').addEventListener('click', () => more($('odds').classList.contains('short')));
@@ -230,7 +228,7 @@ const nights = () => {
   $('totoday').hidden = $('nights').hidden; $('totoday').textContent = current ? 'Today\'s games' : 'Latest games';
   $('nights').innerHTML = `<h2 tabindex="-1" id="nighthead">${current ? 'Last night and today' : `Games as of ${short(D.date)}`}</h2>`
     + (last.length ? `<h3>${current ? 'Last night' : short(before.replace(/(....)(..)(..)/, '$1-$2-$3'))}${right.length ? `, the model went ${n}\u2013${right.length - n}` : ''}</h3><div class="two">${last.slice(0, 4).map(row).join('')}</div>${last.length > 4 ? fold('lastnight', `${last.length - 4} more results`, '', `<div class="two">${last.slice(4).map(row).join('')}</div>`, 3) : ''}` : '')
-    + (next.length ? `<h3>${next.length > 3 ? `${t && !own(close[0]) ? 'Your team and the' : 'The'} closest calls${current ? ' today' : ''}` : current ? 'Today' : short(D.date)}</h3><div class="cards">${close.map(gameCard).join('')}</div>${next.length > 3 ? `<a class="more" href="#games">All ${next.length} games <span aria-hidden="true">\u2192</span></a>` : ''}` : '') + (D.seasonOver ? '' : `<p class="soft note">Every remaining game has a pick. <a href="#games">Pick a day</a> or see <a href="#projected">projected final records</a>.</p>`);
+    + (next.length ? `<h3>${next.length > 3 ? `${t && !own(close[0]) ? 'Your team and the' : 'The'} closest calls${current ? ' today' : ''}` : current ? 'Today' : short(D.date)}</h3><div class="cards">${close.map(gameCard).join('')}</div>${next.length > 3 ? `<a class="more" href="#schedule">All ${next.length} games <span aria-hidden="true">\u2192</span></a>` : ''}` : '') + (D.seasonOver ? '' : `<p class="soft note">Every remaining game has a pick. <a href="#schedule">Pick a day</a> or see <a href="#projected">projected final records</a>.</p>`);
 };
 // The week's biggest riser and faller, with what is known about them. It lists facts and claims no cause.
 const stories = () => {
@@ -252,7 +250,7 @@ const people = list => `<table class="line ppl"><thead><tr><th>Player</th><th>Mi
 
 const teamView = t => {
   const T = D.teams, x = T[t], p = P.teams[t], out = isOut(t);
-  const stat = ([k, label, about, f], i) => { const [v, r] = p.stats[k]; return `<div class="row${r <= 8 ? ' good' : ''}"><span>${esc(label)}${about ? `<small>${esc(about)}</small>` : ''}</span><b>${fmt(v, f)}</b><span class="soft">${nth(r)}</span><div class="track"><i style="width:${(31 - r) / 30 * 100}%;--i:${i}"></i></div></div>`; };
+  const stat = ([k, label, about, f], i) => { const [v, r] = p.stats[k]; return `<div class="row${r <= 8 ? ' good' : ''}"${EXPLAIN['team-' + k] ? ` data-tip="team-${k}" tabindex="0"` : ''}><span>${esc(label)}${about ? `<small>${esc(about)}</small>` : ''}</span><b>${fmt(v, f)}</b><span class="soft">${nth(r)}</span><div class="track"><i style="width:${(31 - r) / 30 * 100}%;--i:${i}"></i></div></div>`; };
   // Rates that say good or bad. Pace, three-point rate and assist rate are style, and per-game totals depend on pace.
   const ranked = P.advanced.filter(m => !['net', 'rating', 'pace', 'tpr', 'astr'].includes(m[0])).map(m => [p.stats[m[0]][1], m[1].toLowerCase()]).sort((a, b) => a[0] - b[0]), hi = ranked.slice(0, 2), lo = ranked.slice(-2).reverse();
   const missing = p.hurt.filter(r => r.out), key = missing.filter(r => r.worth >= .5), gap = x.rating - x.today;
@@ -261,7 +259,7 @@ const teamView = t => {
   const nx = p.schedule.find(g => !g.score), sw = p.swing, r = rooting(t, !sw);
   const swing = nx && sw && !out ? `<h3>What the next game is worth</h3>${sw.map((s, i) => `<div class="row${i ? '' : ' good'}"><span>${i ? 'Lose' : 'Win'} ${nx.where === 'at' ? 'at' : 'against'} the ${esc(nm(nx.opp))}<small>${longShot(t) ? `${pct(s.ten)} to reach the play-in or better` : `${pct(s.top)} for the top seed`}</small></span><b>${pct(s.playoffs)}</b><span class="soft">playoffs</span><div class="track"><i style="width:${s.playoffs * 100}%"></i></div></div>`).join('')}` : '';
   const done = p.schedule.filter(g => g.score), left = p.schedule.filter(g => !g.score), tiles = l => `<div class="games">${l.map((g, i) => tile(t, g, i)).join('')}</div>`;
-  $('team').innerHTML = `<div class="in top"><a class="back" href="#bracket"><span aria-hidden="true">\u2190</span>Bracket</a><button type="button" class="star" aria-pressed="${myTeam() === t}">${myTeam() === t ? 'Your team' : 'Make this my team'}</button></div>
+  $('team').innerHTML = `<div class="in top"><a class="back" href="#playoffs"><span aria-hidden="true">\u2190</span>Playoffs</a><button type="button" class="star" aria-pressed="${myTeam() === t}">${myTeam() === t ? 'Your team' : 'Make this my team'}</button></div>
 <header class="hero" id="hero" style="${paint(t)}"><div class="in"><p>${esc(x.record)}, ${out ? 'eliminated' : `${x.conf} #${x.seed}`}</p><h1 tabindex="-1" id="tname">${esc(x.city)} ${esc(x.name)}</h1>
 <div class="odds">${figures(t, true).map(([l, v]) => `<div><span class="big">${v}</span><span>${l}</span></div>`).join('')}</div></div></header>
 ${out ? '' : `<section class="in"><h2>Team outlook</h2><p>${esc(health + more)}</p><div class="two"><div><h3>Where they stand out</h3><p>Best: ${hi.map(([n, l]) => `${l} (${nth(n)})`).join(' and ')}.<br>Worst: ${lo.map(([n, l]) => `${l} (${nth(n)})`).join(' and ')}.</p></div>${longShot(t) ? '' : `<div><h3>Expected finish</h3><p>Projected ${projected(t)}, most likely ${x.range[0]} to ${x.range[1]} wins. <a href="#projected">See every team</a>. ${pct(x.six)} to finish in the top six and skip the play-in.</p></div>`}</div>${fold(t + '-road', 'Round by round', `${pct(x.title)} to win the title`, road(t), 3)}</section>`}
@@ -445,7 +443,7 @@ const refresh = changed => {
     $('livecards').innerHTML = row(cards.slice(0, 3)) + (rest.length ? fold('live', `${rest.length} more live game${rest.length > 1 ? 's' : ''}`, '', row(rest), 3) : '');
   }
   if (changed) { mine(); nights(); }
-  if (changed && shown === 'REPORT') { reportView(); addBack(''); $('team').classList.add('still'); }
+  if (changed && shown === 'REPORT') { reportView(); $('team').classList.add('still'); }
   document.querySelectorAll('[data-live]').forEach(el => {
     const m = findGame(el.dataset.live), box = document.createElement('template'); if (!m) return;
     box.innerHTML = {card: () => gameCard(m, 0), top: () => tapeTop(m), box: () => liveBox(m), tile: () => tile(el.dataset.team, P.teams[el.dataset.team].schedule.find(g => g.id === m.g.id), 0)}[el.dataset.view]();
@@ -481,19 +479,47 @@ const gameCard = (m, i) => {
   const tag = end ? r ? r.right ? 'Got it right' : 'Missed' : 'Final' : L ? dot + 'Live' : kicked(g) ? 'Tipped off' : far(espnDay(g)) ? 'Early pick' : /Toss|watch/.test(upset(m).word) ? upset(m).word : '';
   const line = (t, k, won) => `<span class="line2${won && !L ? ' won' : ''}"><i style="--team:${C[t][0]}">${esc(t)}</i><b>${esc(nm(t))}</b><small data-k>${end ? '' : L ? L.chance == null ? '' : chance(k ? 1 - L.chance : L.chance) : chance(k ? 1 - g.prob : g.prob)}</small><strong data-k${end || L ? '' : ' class="guess"'}>${pts[k]}</strong></span>`;
   const time = end ? (r ? `Predicted ${r.s.pred[1]}\u2013${r.s.pred[0]}` : 'No saved prediction') : L ? esc(L.clock) : g.tbd ? 'Time not set' : esc(new Date(g.date).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}) + (g.tv ? ', ' + g.tv : ''));
-  return `<a class="card" href="#game-${esc(g.id)}" ${mark(g, 'card')} style="--i:${Math.min(i, 16)}"><span class="cardtop"><small data-k>${time}</small><small class="${/Toss|watch|right|Live/.test(tag) ? 'hot' : ''}">${/right/.test(tag) ? CHECK : ''}${tag}</small></span>${line(away, 1, !homeWon)}${line(home, 0, homeWon)}${L ? `<small class="soft">Predicted ${saidScore(g)}. Live odds from ESPN.</small>` : end ? '' : !kicked(g) && shown.startsWith('GAMES') && !g.tired ? '' : `<small class="soft">${kicked(g) ? 'Predicted score. The real score hasn\'t loaded.' : `${shown.startsWith('GAMES') ? '' : `Predicted score${g.tired ? '. ' : ''}`}${g.tired ? `${g.tired[0] && g.tired[1] ? 'Both' : `The ${esc(nm(g.tired[0] ? home : away))}`} played the night before` : ''}`}</small>`}</a>`;
+  return `<a class="card" href="#game-${esc(g.id)}" ${mark(g, 'card')} style="--i:${Math.min(i, 16)}"><span class="cardtop"><small data-k>${time}</small><small class="${/Toss|watch|right|Live/.test(tag) ? 'hot' : ''}">${/right/.test(tag) ? CHECK : ''}${tag}</small></span>${line(away, 1, !homeWon)}${line(home, 0, homeWon)}${L ? `<small class="soft">Predicted ${saidScore(g)}. Live odds from ESPN.</small>` : end ? '' : !kicked(g) && shown.startsWith('SCHEDULE') && !g.tired ? '' : `<small class="soft">${kicked(g) ? 'Predicted score. The real score hasn\'t loaded.' : `${shown.startsWith('SCHEDULE') ? '' : `Predicted score${g.tired ? '. ' : ''}`}${g.tired ? `${g.tired[0] && g.tired[1] ? 'Both' : `The ${esc(nm(g.tired[0] ? home : away))}`} played the night before` : ''}`}</small>`}</a>`;
 };
+// The first page: what the site is and how to read it. Today's pick and games are the only things on it that change.
+const TABS = [['playoffs', 'Playoffs', 'The predicted bracket, title odds and how they have moved, plus your team.'], ['schedule', 'Schedule', 'Every game of the season, with a pick, a win chance and a predicted score for each one left.'], ['standings', 'Standings', 'Today\'s standings, and the record each team is projected to finish with.'], ['stats', 'Stats', 'Advanced stats for every team and regular player. Point at a stat to see what it means, or tap it on a phone.'], ['report', 'Report card', 'How the picks have done, right and wrong. Each one is saved before tip-off.']];
+const METHOD = `A player's worth comes from his box scores: how much he produces beyond a fringe player, times his usual minutes. Teams start the season partway from last year's rating. Seeding follows the NBA's tiebreakers. In a series, the better seed hosts games 1, 2, 5 and 7. The chance to win a series allows for the ratings themselves being off. On 5,701 games from 2019 to 2023, it picked 65% of winners. Its late-December favorite won 6 of 13 past titles, the same as picking the best record, so even the top pick loses more often than not. Coaching, rest days for stars and future trades aren't counted. Data comes from ESPN.`;
+const introView = () => {
+  const F = D.bracket.final, left = P && allGames().filter(m => !finalOf(m.g)), next = left?.filter(m => espnDay(m.g) === espnDay(left[0].g)), close = next && [...next].sort((a, b) => Math.abs(a.g.prob - .5) - Math.abs(b.g.prob - .5))[0];
+  const step = (h, p) => `<li><b>${h}</b><p>${p}</p></li>`;
+  $('team').innerHTML = `<header class="in intro"><h1 tabindex="-1" id="tname">The NBA season, predicted every morning</h1><p class="blurb">Sixteen Wins plays out the rest of the season ${D.runs.toLocaleString('en-US')} times each day and counts what happens. It picks every game, projects every record and predicts the champion. The name is what a title takes: four rounds, four wins in each.</p></header>
+<section class="in"><h2>${F.final ? 'How it ended' : 'Today'}</h2><p class="soft">Updated ${day(D.updated).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'})}.</p><div class="two now"><a href="#playoffs"><small>${F.final ? 'Champion' : 'Title pick'}</small><b>${esc(nm(F.pick))} ${F.final ? 'beat' : 'over'} the ${esc(nm(loser(F)))} in ${F.final ? F.won[0] + F.won[1] : F.length}</b><span>${F.final ? 'See the final bracket' : `They win it all ${pct(D.teams[F.pick].title)} of the time. See the bracket`}</span></a>${next?.length ? `<a href="#schedule"><small>${esc(dayName(espnDay(next[0].g)))}</small><b>${next.length} game${next.length > 1 ? 's' : ''} to pick</b><span>The closest is ${esc(title(close))}. See them all</span></a>` : ''}</div></section>
+<section class="in"><h2>What's here</h2>${TABS.map(([k, l, about]) => `<a class="row pair" href="#${k}"><span><b>${l}</b><small>${about}</small></span><span aria-hidden="true">\u2192</span></a>`).join('')}</section>
+<section class="in"><h2>How it works</h2><ol class="steps">${step('Rate every team', 'Each team gets a rating from its point margins, adjusted for the opponent, home court, rest and who was playing. Recent games count more.')}${step('Take out injured players', 'Each player is worth a number of points, from his box scores. Injured players are left out until the date ESPN expects them back.')}${step('Play out the season', 'Every remaining game, the play-in and every best-of-seven series, thousands of times, with some luck in each game and some doubt about each rating.')}${step('Count the results', 'If a team wins the title in 3 of every 10 simulated seasons, its title odds are 30%.')}</ol></section>
+<section class="in"><h2>How to read it</h2><div class="two"><div><h3>A percentage is not a promise</h3><p>A team at 70% should still lose 3 times in 10. The title favorite loses more often than not, because so much can happen first.</p><h3>Predicted and real scores</h3><p>Outlined numbers are predictions. Solid ones are real. Gold marks the pick or the winner.</p></div><div><h3>Early picks</h3><p>Games more than a week away are marked as early. Injuries and trades will change them, and only the last pick before tip-off is graded.</p><h3>When it updates</h3><p>Picks and odds change once a day, before 8 AM Central. Live scores load during games but don't change the odds until morning.</p></div></div></section>
+<section class="in"><h2>How good is it?</h2><p>On 5,701 past games it picked 65% of winners. Betting lines got 67%, and always taking the team with the better record got 63%. It doesn't predict trades, coaching or stars taking a night off. <a href="#report">See the report card</a>.</p>${fold('method', 'The full method', 'Ratings, injuries, seeding and testing', `<p class="soft">${METHOD}</p>`, 3)}</section>`;
+};
+
+// The whole schedule by month, or one team's. A month's rows are only built once it's opened.
+let whose = '';
+const listRow = m => {
+  const {g} = m, end = finalOf(g), r = grade(m), w = g.prob >= .5 ? m.home : m.away, d = short(usDate(g));
+  return `<a class="row pair" href="#game-${esc(g.id)}"><span>${esc(title(m))}<small>${d}${end ? r ? `, ${r.right ? 'called it' : 'missed'}` : '' : `${g.tbd ? '' : ', ' + new Date(g.date).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}${far(espnDay(g)) ? ', early pick' : ''}`}</small></span>${end ? `<b>${end[1]}\u2013${end[0]}<small>final</small></b>` : `<b>${esc(nm(w))} ${chance(Math.max(g.prob, 1 - g.prob))}<small>predicted ${g.pred[1]}\u2013${g.pred[0]}</small></b>`}</a>`;
+};
+const fullList = () => {
+  const all = allGames().filter(m => !whose || m.home === whose || m.away === whose), month = m => espnDay(m.g).slice(0, 6), months = [...new Set(all.map(month))], box = $('fulllist');
+  box.innerHTML = months.map(k => { const ms = all.filter(m => month(m) === k), left = ms.filter(m => !finalOf(m.g)).length; return fold('month-' + k, dayName(k + '01', {month: 'long', year: 'numeric'}), left === ms.length ? `${left} games to come` : left ? `${ms.length - left} played, ${left} to come` : `${ms.length} played`, '<div class="two"></div>', 3); }).join('');
+  const fill = f => { const b = f.querySelector('.two'); if (f.open && !b.childElementCount) b.innerHTML = all.filter(m => 'month-' + month(m) === f.dataset.fold).map(listRow).join(''); };
+  box.querySelectorAll('.fold').forEach(f => { fill(f); f.addEventListener('toggle', () => fill(f)); });
+};
+
 // Every day of the season, one at a time: picks for what's left, results and grades for what's done. Days are ESPN's US dates.
 const dayName = (k, f) => new Date(`${dash(k)}T12:00`).toLocaleDateString('en-US', f || {weekday: 'long', month: 'long', day: 'numeric'});
 const dash = k => `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}`;
 const gamesView = key => {
   const all = allGames(), days = [...new Set(all.map(m => espnDay(m.g)))], open = all.find(m => !m.g.score), now = open ? espnDay(open.g) : days.at(-1), at = days.includes(key) ? key : now, i = days.indexOf(at);
-  const go = d => `#games${d === now ? '' : '-' + d}`, mineFirst = m => myTeam() === m.home || myTeam() === m.away ? 0 : 1, list = all.filter(m => espnDay(m.g) === at).sort((a, b) => mineFirst(a) - mineFirst(b));
+  const go = d => `#schedule${d === now ? '' : '-' + d}`, mineFirst = m => myTeam() === m.home || myTeam() === m.away ? 0 : 1, list = all.filter(m => espnDay(m.g) === at).sort((a, b) => mineFirst(a) - mineFirst(b));
   const left = list.filter(m => !finalOf(m.g) && !kicked(m.g)), edge = m => Math.abs(m.g.prob - .5), by = [...left].sort((a, b) => edge(a) - edge(b)), sure = by.at(-1), graded = list.map(grade).filter(Boolean), right = graded.filter(r => r.right).length;
   const away = Math.round((day(dash(at)) - day(D.date)) / (24 * HOUR)), said = left.length > 1 ? ` The closest call is ${esc(title(by[0]))}. The safest pick is the ${esc(nm(sure.g.prob >= .5 ? sure.home : sure.away))}, at ${pct(Math.max(sure.g.prob, 1 - sure.g.prob))}.` : '';
   const note = left.length ? `${far(at) ? `These are early picks, ${away} days out. They change as teams play and players get hurt or return, until the last one is saved before tip-off.` : 'Outlined scores are predictions.'}${said}` : graded.length ? `The model went ${right}\u2013${graded.length - right}.` : at < now ? `Played before the model started saving picks, on ${short(firstPick())}.` : '';
   const from = Math.max(0, Math.min(at >= now && i < days.indexOf(now) + 7 ? days.indexOf(now) : i - 3, days.length - 7)), strip = days.slice(from, from + 7), step = (d, label, arrow) => d ? `<a href="${go(d)}" aria-label="${label}, ${dayName(d)}">${arrow}</a>` : '<span></span>';
-  $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">${dayName(at)}</h1><p class="soft">${note}</p><nav class="weeks days" aria-label="Days">${step(days[i - 1], 'Previous day', '\u2190')}${strip.map(d => `<a href="${go(d)}"${d === at ? ' aria-current="page"' : ''}>${dayName(d, {weekday: 'short', day: 'numeric'})}</a>`).join('')}${step(days[i + 1], 'Next day', '\u2192')}</nav><div class="tools"><label for="onday">Pick a day</label><input type="date" id="onday" min="${dash(days[0])}" max="${dash(days.at(-1))}" value="${dash(at)}"><button type="button" id="goday">Go</button>${at === now ? '' : '<a href="#games">Back to the next games</a>'}<span class="soft" id="noday" role="status"></span></div></header><section class="in"><div class="cards">${list.map(gameCard).join('')}</div></section>`;
+  $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">${dayName(at)}</h1><p class="soft">${note}</p><nav class="weeks days" aria-label="Days">${step(days[i - 1], 'Previous day', '\u2190')}${strip.map(d => `<a href="${go(d)}"${d === at ? ' aria-current="page"' : ''}>${dayName(d, {weekday: 'short', day: 'numeric'})}</a>`).join('')}${step(days[i + 1], 'Next day', '\u2192')}</nav><div class="tools"><label for="onday">Pick a day</label><input type="date" id="onday" min="${dash(days[0])}" max="${dash(days.at(-1))}" value="${dash(at)}"><button type="button" id="goday">Go</button>${at === now ? '' : '<a href="#schedule">Back to the next games</a>'}<span class="soft" id="noday" role="status"></span></div></header><section class="in"><div class="cards">${list.map(gameCard).join('')}</div></section><section class="in"><div class="ask"><div><h2>Full schedule</h2><p class="soft">Open a month for every game in it.</p></div><select id="whose" aria-label="Show one team"><option value="">All teams</option>${Object.keys(D.teams).sort((a, b) => nm(a) < nm(b) ? -1 : 1).map(t => `<option value="${esc(t)}"${t === whose ? ' selected' : ''}>${esc(nm(t))}</option>`).join('')}</select></div><div id="fulllist"></div></section>`;
+  fullList(); $('whose').addEventListener('change', e => { whose = e.target.value; fullList(); });
   const jump = () => { const v = $('onday').value.replaceAll('-', ''); if (!v || v === at) return; if (days.includes(v)) location.hash = go(v); else $('noday').textContent = 'No games that day.'; };
   $('goday').addEventListener('click', jump); $('onday').addEventListener('keydown', e => { if (e.key === 'Enter') jump(); });
 };
@@ -524,7 +550,7 @@ const reportView = () => {
     + (done.length < 5 ? '' : `<section class="in"><h2>Best and worst</h2><div class="two"><div><h3>Closest score</h3><p>${esc(final(best))}. The model said ${best.r.s.pred[1]}\u2013${best.r.s.pred[0]}. <a href="#game-${esc(best.g.id)}">See the recap</a></p></div><div><h3>Biggest upset</h3><p>${shock ? `${esc(final(shock))}. The model gave the losers ${an(shock.r.fav)} chance. <a href="#game-${esc(shock.g.id)}">See the recap</a>` : 'None yet. Every pick has been right.'}</p></div></div></section>`)
     + (done.length < 30 ? '' : `<section class="in"><h2>Do the odds hold up?</h2><p class="soft">When the model says 70%, that team should win about 7 times in 10.</p>${bands.map(([a, b, ms]) => `<div class="row pair"><span>Favorites at ${Math.round(a * 100)}% ${b > 1 ? 'or more' : `to ${Math.round(b * 100)}%`}<small>${ms.length} games</small></span><b>won ${pct(ms.filter(m => m.r.right).length / ms.length)}</b></div>`).join('')}</section>`)
     + (weeks.length < 2 ? '' : `<section class="in"><h2>Week by week</h2>${weeks.map(k => { const ms = done.filter(m => week(m) === k), n = ms.filter(m => m.r.right).length; return `<div class="row"><span>Week of ${short(k)}<small>${ms.length} game${ms.length > 1 ? 's' : ''}, off by ${avg(ms, m => m.r.miss).toFixed(1)} points a team</small></span><b>${rec(ms)}</b><span>${pct(n / ms.length)}</span><div class="track"><i style="width:${n / ms.length * 100}%"></i></div></div>`; }).join('')}</section>`)
-    + `<section class="in"><h2>Day by day</h2>${days.slice(0, 2).map(block).join('')}${days.length > 2 ? fold('older', 'Earlier days', String(Math.min(days.length - 2, 12)), days.slice(2, 14).map(block).join('') + '<p class="note"><a href="#games">Find any other day on the games screen</a></p>', 3) : ''}</section>`;
+    + `<section class="in"><h2>Day by day</h2>${days.slice(0, 2).map(block).join('')}${days.length > 2 ? fold('older', 'Earlier days', String(Math.min(days.length - 2, 12)), days.slice(2, 14).map(block).join('') + '<p class="note"><a href="#schedule">Find any other day on the games screen</a></p>', 3) : ''}</section>`;
 };
 const gameView = m => { if (!m.g.score) tapeView(m); else if (G[m.g.id]) recapView(m, G[m.g.id]); else $('team').innerHTML = `<section class="in"><h1 tabindex="-1" id="tname">${esc(title(m))}</h1><p class="blurb">The final score was ${m.g.score[1]}\u2013${m.g.score[0]}. The full recap couldn't load. Try reloading the page.</p></section>`; };
 
@@ -543,6 +569,62 @@ const standingsView = key => {
 
 // Advanced stats: every team, or every regular player. Any column sorts. Filters stay as they were when you come back.
 let R;
+// What each advanced stat means, in plain words. Shown on hover, on keyboard focus and on a tap.
+const EXPLAIN = {
+  'team-net': 'How many more points a team scores than it gives up per 100 possessions. The best single number for how a team has played. Above +5 is usually a contender.',
+  'team-rating': 'The model\'s own view of a team at full health: how many points better than an average team it is, after adjusting for opponents, home court, rest and who played.',
+  'team-pace': 'How many times a game each team gets the ball. A high number means fast games. It says nothing about good or bad.',
+  'team-off': 'Points scored per 100 possessions. Better than points per game, because a fast team gets more chances to score.',
+  'team-def': 'Points allowed per 100 possessions. Lower is better.',
+  'team-efg': 'Shooting percentage with a made three counted as one and a half baskets, because it is worth more than a two.',
+  'team-oefg': 'The same shooting measure for the teams they play against. Lower means better defense.',
+  'team-tp': 'The share of three-point shots that go in.',
+  'team-otp': 'The share of opponents\' threes that go in. Lower is better, though luck plays a big part.',
+  'team-tpr': 'How much of a team\'s shooting comes from three. A style choice, not good or bad.',
+  'team-ftr': 'Free throws made for every 100 shots taken. High means a team gets to the line and makes them count.',
+  'team-oftr': 'Free throws opponents make for every 100 shots they take. Lower means a team defends without fouling.',
+  'team-tovr': 'The share of possessions that end by losing the ball before a shot. Lower is better.',
+  'team-otovr': 'How often opponents lose the ball before a shot. Higher means a more disruptive defense.',
+  'team-orb': 'The share of a team\'s own missed shots that it gets back. Each one is another chance to score.',
+  'team-drb': 'The share of opponents\' misses a team collects. Higher means fewer second chances for them.',
+  'team-astr': 'The share of made baskets that came straight from a pass. High means a team that moves the ball.',
+  'player-worth': 'How many points a game the model thinks a team loses without him. It comes from box scores and minutes, so it misses most defense and spacing.',
+  'player-pm': 'How much his team outscores opponents by for every 36 minutes he plays. His teammates affect it a lot.',
+  'player-min': 'Minutes played per game. A game is 48 minutes.',
+  'player-pts': 'Points scored per game.',
+  'player-ts': 'How efficiently he scores, with twos, threes and free throws all counted. Around 58% is typical, and 65% is excellent.',
+  'player-usg': 'The share of his team\'s plays that end with him while he is on the floor, by a shot, free throws or a turnover. An even split would be 20%.',
+  'player-tp': 'The share of his threes that go in. Blank if he has tried fewer than 30.',
+  'player-tpr': 'How many of his shots are threes. A style, not good or bad.',
+  'player-ftr': 'Free throws tried for every 100 shots. High means he draws a lot of fouls.',
+  'player-astr': 'The share of his teammates\' baskets he set up with a pass while on the floor.',
+  'player-ast36': 'Assists for every 36 minutes, about a starter\'s night, so starters and bench players compare fairly.',
+  'player-tovr': 'The share of his plays that end in a turnover. Lower is better.',
+  'player-rebr': 'The share of all missed shots, by both teams, that he grabs while on the floor. An even split would be 10%.',
+  'player-reb36': 'Rebounds for every 36 minutes, about a starter\'s night.',
+  'player-stocks': 'Steals plus blocks for every 36 minutes. A rough sign of an active defender.'
+};
+// The one tooltip on the page. Call it with nothing to put it away.
+let tipped = 0;
+const tip = el => {
+  const box = $('tip'), key = el?.dataset.tip, k = key?.split('-')[1]; document.querySelectorAll('[aria-describedby=tip]').forEach(e => e.removeAttribute('aria-describedby'));
+  if (!EXPLAIN[key]) { box.hidden = true; return; }
+  const team = key.startsWith('team'), col = (team ? P.advanced : R.cols).find(c => c[0] === k), v = (team ? Object.keys(D.teams).map(t => P.teams[t].stats[k][0]) : R.rows.map(r => r[k])).filter(x => x != null), mean = v.reduce((a, b) => a + b, 0) / v.length;
+  box.innerHTML = `<b>${esc(col[1])}</b><p>${esc(EXPLAIN[key])}</p>${/net|rating/.test(k) ? '' : `<p class="soft">${team ? 'League average' : 'Average here'}: ${fmt(mean, col[3])}</p>`}`;
+  box.hidden = false; tipped = Date.now(); el.setAttribute('aria-describedby', 'tip');
+  const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, below = r.bottom + 8 + h < innerHeight;
+  box.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px'; box.style.top = Math.max(8, below ? r.bottom + 8 : r.top - h - 8) + 'px';
+};
+// A cell in the big table explains its column.
+const tipFor = e => { const el = e.target.closest?.('[data-tip]'); if (el) return el; const td = e.target.closest?.('.adv tbody td'); return td ? td.closest('table').querySelectorAll('[data-col]')[td.cellIndex - 1] : null; };
+let held = null;
+$('team').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = tipFor(e); if (el !== held) { held = el; tip(el); } });
+$('team').addEventListener('pointerleave', () => { held = null; tip(); });
+$('team').addEventListener('focusin', e => tip(e.target.closest('[data-tip]')));
+$('team').addEventListener('focusout', () => tip());
+document.addEventListener('click', e => { const el = e.target.closest('[data-tip]'); if (el && el.isConnected) tip(el); else if (!e.target.closest('[data-col]')) tip(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tip(); });
+addEventListener('scroll', () => { if (!$('tip').hidden && Date.now() - tipped > 250) tip(); }, {passive: true, capture: true});
 const sorts = {teams: ['net', -1], players: ['worth', -1]}, sift = {q: '', team: '', pos: '', age: ''}, POS = {G: 'Guards', F: 'Forwards', C: 'Centers'};
 const plainName = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const statsView = who => {
@@ -556,8 +638,8 @@ const statsView = who => {
   const initial = n => { const cut = n.indexOf(' '); return cut < 0 ? n : `${n[0]}. ${n.slice(cut + 1)}`; };
   $('team').innerHTML = `<header class="in"><h1 tabindex="-1" id="tname">Advanced stats</h1><p class="soft">${team ? 'Every team, per 100 possessions where it matters, so fast and slow teams compare fairly.' : 'Players who average 15 minutes and have played at least 30% of their team\'s games.'} Worked out from box scores each morning.</p><nav class="weeks" aria-label="Advanced stats">${[['stats', 'Teams', team], ['stats-players', 'Players', !team]].map(([h, l, on]) => `<a href="#${h}"${on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav></header>
 <section class="in">${!team && !R ? '<p>Player stats couldn\'t load. Try reloading the page.</p>' : `${team ? '' : `<div class="tools"><input type="search" id="sift-q" placeholder="Find a player" aria-label="Find a player" value="${esc(sift.q)}">${pickOne('team', 'Team', 'All teams', Object.keys(T).sort((a, b) => nm(a) < nm(b) ? -1 : 1).map(t => [t, nm(t)]))}${pickOne('pos', 'Position', 'All positions', Object.entries(POS))}${pickOne('age', 'Age', 'All ages', [['21', '21 and under'], ['23', '23 and under'], ['25', '25 and under']])}</div>`}<p class="soft note" id="about">${team ? '' : `${total} player${total === 1 ? '' : 's'}. `}Sorted by ${esc(about[1].toLowerCase())}${about[2] ? `: ${esc(about[2].charAt(0).toLowerCase() + about[2].slice(1))}` : ''}.</p>
-<div class="wide tall" tabindex="0" role="region" aria-label="Advanced stats table"><table class="stand adv"><thead><tr class="groups"><td></td>${groups.map(([g, n], i) => `<th scope="colgroup" colspan="${n}"${i ? ' class="first"' : ''}>${esc(g)}</th>`).join('')}</tr><tr><th scope="col">${team ? 'Team' : 'Player'}</th>${cols.map(c => `<th scope="col"${starts.has(c[0]) ? ' class="first"' : ''}${c[0] === key ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-col="${c[0]}" data-dir="${c[5]}" title="${esc(c[2])}">${esc(c[1])}${SORT_ICON}</button></th>`).join('')}</tr></thead><tbody>${list.map((r, i) => { const t = team ? r : r.team; return `<tr data-t="${esc(t)}"${t === me ? ' class="me"' : ''}><th scope="row"><div><i style="--team:${C[t][0]}">${esc(t)}</i><span><a href="${link(t)}"${team ? '' : ` aria-label="${esc(r.name)}, ${esc(nm(t))}"`}>${esc(team ? nm(t) : initial(r.name))}</a><small>${team ? `#${i + 1}, ${esc(T[t].record)}` : `${esc(r.pos)}${r.age ? `, ${r.age}` : ''}, ${r.games} games`}</small></span></div></th>${cols.map(c => { const v = val(r, c[0]); return `<td class="${cell(c)}">${v == null ? '\u2013' : fmt(v, c[3])}${team ? `<small>${nth(P.teams[r].stats[c[0]][1])}</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>${!list.length ? '<p>No players match. Try clearing a filter.</p>' : ''}${list.length < total ? `<button type="button" class="plain" id="allplayers">Show all ${total} players</button>` : ''}`}</section>`;
-  const again = sel => { const w = $('team').querySelector('.wide'), x = w?.scrollLeft || 0; statsView(who); addBack(''); $('team').classList.add('still'); const n = $('team').querySelector('.wide'); if (n) n.scrollLeft = x; const f = $('team').querySelector(sel); f?.focus({preventScroll: true}); return f; };
+<div class="wide tall" tabindex="0" role="region" aria-label="Advanced stats table"><table class="stand adv"><thead><tr class="groups"><td></td>${groups.map(([g, n], i) => `<th scope="colgroup" colspan="${n}"${i ? ' class="first"' : ''}>${esc(g)}</th>`).join('')}</tr><tr><th scope="col">${team ? 'Team' : 'Player'}</th>${cols.map(c => `<th scope="col"${starts.has(c[0]) ? ' class="first"' : ''}${c[0] === key ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-col="${c[0]}" data-dir="${c[5]}" data-tip="${team ? 'team' : 'player'}-${c[0]}">${esc(c[1])}${SORT_ICON}</button></th>`).join('')}</tr></thead><tbody>${list.map((r, i) => { const t = team ? r : r.team; return `<tr data-t="${esc(t)}"${t === me ? ' class="me"' : ''}><th scope="row"><div><i style="--team:${C[t][0]}">${esc(t)}</i><span><a href="${link(t)}"${team ? '' : ` aria-label="${esc(r.name)}, ${esc(nm(t))}"`}>${esc(team ? nm(t) : initial(r.name))}</a><small>${team ? `#${i + 1}, ${esc(T[t].record)}` : `${esc(r.pos)}${r.age ? `, ${r.age}` : ''}, ${r.games} games`}</small></span></div></th>${cols.map(c => { const v = val(r, c[0]); return `<td class="${cell(c)}">${v == null ? '\u2013' : fmt(v, c[3])}${team ? `<small>${nth(P.teams[r].stats[c[0]][1])}</small>` : ''}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>${!list.length ? '<p>No players match. Try clearing a filter.</p>' : ''}${list.length < total ? `<button type="button" class="plain" id="allplayers">Show all ${total} players</button>` : ''}`}</section>`;
+  const again = sel => { const w = $('team').querySelector('.wide'), x = w?.scrollLeft || 0; statsView(who); $('team').classList.add('still'); const n = $('team').querySelector('.wide'); if (n) n.scrollLeft = x; const f = $('team').querySelector(sel); f?.focus({preventScroll: true}); return f; };
   $('team').querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.col; sorts[who] = [k, k === key ? -dir : +b.dataset.dir]; again(`[data-col="${k}"]`); $('say').textContent = $('about').textContent; }));
   $('team').querySelectorAll('[data-sift]').forEach(s => s.addEventListener('change', () => { sift[s.dataset.sift] = s.value; again('#' + s.id); $('say').textContent = $('about').textContent.split('. ')[0]; }));
   $('sift-q')?.addEventListener('input', e => { const at = e.target.selectionStart; sift.q = e.target.value; again('#sift-q')?.setSelectionRange(at, at); $('say').textContent = $('about').textContent.split('. ')[0]; });
@@ -566,9 +648,12 @@ const statsView = who => {
 const SORT_ICON = '<svg class="sort" viewBox="0 0 10 16" aria-hidden="true"><path d="M5 0l4.5 6h-9z"/><path d="M5 16l4.5-6h-9z"/></svg>';
 
 // Goes back to the team or round this screen was opened from.
-const addBack = from => $('team').insertAdjacentHTML('afterbegin', `<div class="in top"><a class="back" href="${from ? '#' + from.toLowerCase() : '#bracket'}"><span aria-hidden="true">\u2190</span>${from ? esc(find(from).name) : 'Bracket'}</a></div>`);
+const addBack = from => isTab(shown) || $('team').insertAdjacentHTML('afterbegin', `<div class="in top"><a class="back" href="${from ? '#' + from.toLowerCase() : '#playoffs'}"><span aria-hidden="true">\u2190</span>${from ? esc(find(from).name) : 'Playoffs'}</a></div>`);
 const find = h => {
-  if (h === 'GAMES' || h.startsWith('GAMES-')) return {name: 'Games', view: () => gamesView(h.slice(6))};
+  if (h === 'HOME') return {name: 'Home', view: introView};
+  if (h === 'PLAYOFFS') return {name: 'Playoffs'};
+  if (!P) return null;
+  if (h === 'SCHEDULE' || h.startsWith('SCHEDULE-')) return {name: 'Schedule', view: () => gamesView(h.slice(9))};
   if (isTable(h)) return {name: tableName(h), view: () => h === 'PROJECTED' ? projectedView() : standingsView(h)};
   if (h === 'STATS' || h === 'STATS-PLAYERS') return {name: 'Advanced stats', view: () => statsView(h === 'STATS' ? 'teams' : 'players')};
   if (h === 'REPORT') return {name: 'Report card', view: reportView};
@@ -577,14 +662,14 @@ const find = h => {
   if (h.startsWith('SERIES-')) { const k = h.slice(7), m = seriesOf(k); return m && {name: `${nm(m.hi)} against ${nm(m.lo)}`, view: () => seriesView(k)}; }
   return D.teams[h] && P.teams[h] ? {team: h, name: nm(h), view: () => teamView(h)} : null;
 };
-const scrolls = {}, depth = k => !k ? 0 : isTable(k) || k.startsWith('ROUND') || k.startsWith('STATS') ? .5 : k.startsWith('GAME-') ? 2 : 1;
+const scrolls = {}, isTab = k => /^(HOME|PLAYOFFS|SCHEDULE|STATS|REPORT)/.test(k) || isTable(k), depth = k => !k || k === 'HOME' ? 0 : isTab(k) || k.startsWith('ROUND') ? .5 : k.startsWith('GAME-') ? 2 : 1;
 const NAME = 'Sixteen Wins';
 let from = '';
 const show = async () => {
-  const h = location.hash.slice(1).toUpperCase(), at = D && P && h ? find(h) : null, match = at?.game, t = at ? h : '';
-  if (t === shown) { if (!t && $('home').hidden) { $('home').hidden = false; $('team').hidden = true; reveal($('home')); } return; }
+  const h = (location.hash.slice(1) || 'home').toUpperCase().replace(/^BRACKET$/, 'PLAYOFFS').replace(/^GAMES/, 'SCHEDULE'), at = find(h) || find('HOME'), match = at.game, t = at.name === 'Home' ? 'HOME' : h, main = t === 'PLAYOFFS';
+  if (t === shown) return;
   const was = shown; scrolls[was] = scrollY;
-  if (!was) opener = document.activeElement?.closest('#home a, #home select');
+  if (was === 'PLAYOFFS') opener = document.activeElement?.closest('#home a, #home select');
   shown = t;
   if (match?.g.score) { if (!G[match.g.id]) Object.assign(G, await get(`games/${espnDay(match.g)}.json`).catch(e => console.error(e))); if (t !== shown) return; }
   if (t === 'STATS-PLAYERS') { R = await (R || get('players.json').catch(e => console.error(e))); if (t !== shown) return; }
@@ -594,15 +679,16 @@ const show = async () => {
     if (el) el.style.viewTransitionName = '';
     if (t !== shown) return;
     $('team').classList.remove('still');
-    if (match) gameView(match); else if (t) at.view();
-    if (t && !at.team) addBack(from); else if (t && from) { const b = $('team').querySelector('.back'); b.href = '#' + from.toLowerCase(); b.lastChild.data = find(from).name; }
-    $('team').dataset.t = t; $('team').hidden = !t; $('home').hidden = Boolean(t);
-    $('links').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', t.toLowerCase().startsWith(a.hash.slice(1)) || (a.hash === '#standings' && isTable(t))));
-    document.title = t ? `${match ? title(match) : at.name}, ${NAME}` : `${NAME}: a daily NBA title prediction`;
+    if (match) gameView(match); else if (!main) at.view();
+    if (!main && !at.team) addBack(from); else if (at.team && from) { const b = $('team').querySelector('.back'); b.href = '#' + from.toLowerCase(); b.lastChild.data = find(from).name; }
+    $('team').dataset.t = t; $('team').hidden = main; $('home').hidden = !main;
+    $('links').querySelectorAll('a').forEach(a => t.toLowerCase().startsWith(a.hash.slice(1)) || (a.hash === '#standings' && isTable(t)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.title = t === 'HOME' ? `${NAME}: the NBA season, predicted daily` : `${match ? title(match) : at.name}, ${NAME}`; tip();
     scrollTo(0, up ? scrolls[t] || 0 : 0);
-    if (t) { if ($('hero')) $('hero').style.viewTransitionName = el ? 'team' : ''; $('tname')?.focus({preventScroll: true}); }
+    if (main) { nights(); reveal($('home')); if (depth(was) <= .5) $('pick').focus({preventScroll: true}); else opener?.focus({preventScroll: true}); }
+    else { if ($('hero')) $('hero').style.viewTransitionName = el ? 'team' : ''; $('tname')?.focus({preventScroll: true}); }
     if (el) delete el.dataset.go;
-    if (t) reveal($('team')); else opener?.focus({preventScroll: true});
+    if (!main) reveal($('team'));
   };
   if (!document.startViewTransition || calm.matches) return swap();
   if (el) el.style.viewTransitionName = 'team';
@@ -644,9 +730,8 @@ const wire = () => {
   $('tomine').addEventListener('click', () => { $('mine').scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth'}); $('minehead')?.focus({preventScroll: true}); });
   $('totoday').addEventListener('click', () => { $('nights').scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth'}); $('nighthead')?.focus({preventScroll: true}); });
   $('tolive').addEventListener('click', async () => {
-    if (location.hash.length > 1) { location.hash = ''; await new Promise(r => setTimeout(r, 400)); }
+    if (shown !== 'PLAYOFFS') { location.hash = 'playoffs'; await new Promise(r => setTimeout(r, 400)); }
     $('live').scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth'}); $('livehead').focus({preventScroll: true}); });
-  reveal($('home'));
   addEventListener('hashchange', show);
 };
 // Dark or light. Dark is the default, and the choice is remembered in this browser. The page's head applies it before anything shows.
@@ -674,14 +759,14 @@ document.addEventListener('visibilitychange', renew);
 setInterval(renew, HOUR);
 $('fresh').addEventListener('click', () => location.reload());
 
-if (location.hash.length > 1) { $('home').hidden = true; $('team').hidden = false; $('team').innerHTML = '<p class="in soft" style="padding-top:28px">Loading</p>'; }
 const saved = get('predictions.json').catch(e => console.error(e)), pages = get('teams.json');
 pages.catch(() => {}); // reported below
 get('data.json').then(async d => {
-  D = d; $('rest').hidden = false; home(); mine(); wire();
+  D = d; $('rest').hidden = false; home(); mine(); wire(); if (/^#?(home|playoffs|bracket)?$/i.test(location.hash)) show();
   try { P = await pages; mine(); stories(); } catch (e) { console.error(e); $('bnote').textContent = 'Team screens could not load. Try reloading the page.'; }
-  Q = await saved; nights(); reveal($('home'));
+  Q = await saved; nights();
+  if (shown === 'HOME' && P) { introView(); $('team').classList.add('still'); }
   show();
   if (P) poll();
-}).catch(e => { console.error(e); if (!D) $('home').hidden = !($('team').hidden = true), $('date').textContent = "Today's prediction couldn't load. Try reloading the page."; });
+}).catch(e => { console.error(e); if (!D) $('team').innerHTML = '<p class="in" style="padding-top:28px">Today\'s prediction couldn\'t load. Try reloading the page.</p>'; });
 }
