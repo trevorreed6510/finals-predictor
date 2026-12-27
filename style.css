@@ -144,8 +144,7 @@ tbody th{padding:9px 4px;border-top:1px solid var(--line);font-size:16px;color:v
 .card{display:grid;gap:8px;background:var(--card);border-radius:6px;padding:12px 14px;color:inherit;text-decoration:none;transition:transform .2s var(--ease),background .2s}.card:hover{transform:translateY(-3px);background:var(--card2)}
 .cardtop{display:flex;justify-content:space-between;gap:10px;color:var(--soft)}.cardtop small{font-size:14px}.cardtop .hot{color:var(--ink);font-weight:600}
 .line2{display:grid;grid-template-columns:50px minmax(0,1fr) auto 38px;gap:12px;align-items:center;line-height:1.2;font-variant-numeric:tabular-nums}
-.line2 i{font-style:normal;font-weight:600;text-align:center;color:#fff;padding:5px 0;border-radius:4px;background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
-.line2 b{font-size:19px}.line2 small{color:var(--soft);font-size:14px}.line2 strong{font:800 30px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;text-align:right}.line2.won i{outline:3px solid var(--mark)}
+.line2 b{font-size:19px}.line2 small{color:var(--soft);font-size:14px}.line2 strong{font:800 30px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;text-align:right}
 
 /* sections that start closed */
 .fold{border-top:1px solid var(--line);margin-top:14px}section>.fold:only-child{border:0;margin-block:-12px}
@@ -164,7 +163,7 @@ tbody th{padding:9px 4px;border-top:1px solid var(--line);font-size:16px;color:v
 /* conference standings */
 .stand tr[data-t]{cursor:pointer;transition:background .2s}.stand tr[data-t]:hover{background:var(--card)}
 .stand td{white-space:nowrap}.stand td>div{display:flex;align-items:center;gap:12px}
-.stand i{flex:none;font-style:normal;font-weight:600;width:32px;padding:5px 0;text-align:center;color:#fff;border-radius:4px;background:linear-gradient(rgb(255 255 255/.1),transparent) var(--team);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
+.stand .rank{flex:none;font-style:normal;font-weight:600;width:20px;text-align:center;color:var(--soft)}
 .stand .me a{color:var(--gold)}.stand .cut td{border-top:2px solid var(--gold);color:var(--soft);font-size:13px;padding-block:6px}
 
 /* my team */
@@ -217,7 +216,7 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover,.tile:active,a.conf:is(:hover,:focus-visible,:active),.man:hover,.clash:hover,.card:hover,.weeks a:hover,.more:hover span,.games a:hover,.form a:hover,.back:hover span{transform:none}#rows tr:hover th{padding-left:4px}}
-@media(max-width:700px){.fan{grid-template-columns:minmax(0,1fr)}.stand td>div{gap:8px}.stand i{width:26px}}
+@media(max-width:700px){.fan{grid-template-columns:minmax(0,1fr)}.stand td>div{gap:8px}.stand .rank{width:17px}}
 @media(max-width:700px){.sides{grid-template-columns:minmax(0,1fr)}}
 
 #playin{margin-top:18px}
@@ -228,7 +227,7 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
 .adv thead{position:sticky;top:0;z-index:3;background:var(--bg)}.adv thead th{min-width:76px;border-bottom:1px solid var(--edge)}.adv .groups>*{border:0;padding-block:6px 0;text-align:left;color:var(--ink);background:var(--bg)}
 .adv tr>:first-child{position:sticky;left:0;background:var(--bg);z-index:1;text-align:left}.adv tbody th{padding:9px 4px;border-top:1px solid var(--line);font-size:16px;color:var(--ink);vertical-align:middle}.adv tbody th a{text-decoration:none;display:block}.adv tbody small{display:block;color:var(--soft);font-size:13px;font-weight:400}
 .adv tbody th>div{display:flex;align-items:center;gap:10px}.adv .first{border-left:1px solid var(--line);padding-left:12px}.adv thead th button{justify-content:flex-end;text-align:right}.adv tr[data-t]:hover th{background:var(--card)}
-.stand .adv i,.adv i{width:40px!important}.tools label{color:var(--soft)}.tools input{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:6px;font:16px "Saira Semi Condensed",Arial,sans-serif;height:44px;padding:0 12px;width:200px}#ctable .stand{min-width:520px}
+.tools label{color:var(--soft)}.tools input{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:6px;font:16px "Saira Semi Condensed",Arial,sans-serif;height:44px;padding:0 12px;width:200px}#ctable .stand{min-width:520px}
 @media(max-width:700px){.adv tbody th span small{display:none}.adv tbody th{font-size:14px}.adv tbody th span{width:98px}.adv tbody th>div{gap:6px}.adv i{width:32px!important;font-size:12px}.tall{scroll-padding-left:140px}.tools input,.tools select{flex:1 1 140px;max-width:none}.links{gap:0 18px}#jump{width:126px}}
 .adv .on{color:var(--gold);font-weight:600}.adv td{white-space:nowrap}
 .called{margin:14px 0 0;font-size:19px}
@@ -257,3 +256,14 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
 .rost .ppl tr{display:flex;flex-wrap:wrap;gap:0 7px;align-content:flex-start;border-top:1px solid var(--line);padding:7px 0}.rost .ppl td{border:0;padding:0;font-size:13px;white-space:nowrap;text-align:left}
 .rost .ppl td:first-child{flex:0 0 100%;font-size:15px;font-weight:600;white-space:normal}.rost .ppl td:first-child small{font-weight:400}.rost .ppl td:nth-child(2){order:5}.rost .ppl td:nth-child(6){order:6}.rost .ppl tbody tr::after{content:"";flex:0 0 100%;order:4}
 .rost .ppl td:nth-child(2)::after{content:" min"}.rost .ppl td:nth-child(3)::after{content:" pts"}.rost .ppl td:nth-child(4)::after{content:" reb"}.rost .ppl td:nth-child(5)::after{content:" ast"}.rost .ppl td:nth-child(6)::before{content:"worth "}}
+/* team logos: bare next to a name, on a light disc over a team color */
+.lg{display:inline-block;flex:none;width:1.35em;height:1.35em;margin-right:.4em;vertical-align:-.32em;background:center/contain no-repeat}.nb{white-space:nowrap}
+.lg.plate{background-color:#f6f4ee;background-size:78%;border-radius:50%;margin:0;box-shadow:0 0 0 1px rgb(0 0 0/.18)}
+#rows th>div{display:flex;align-items:center;gap:12px}.stand .lg,#rows .lg{width:32px;height:32px;margin:0}.line2.won b{color:var(--gold)}.line2 .lg{width:38px;height:38px;margin:0 auto}
+.match .plate,.hero .plate{width:clamp(52px,11vw,84px);height:clamp(52px,11vw,84px)}.club .plate,.fan .plate{width:56px;height:56px}
+.match a .plate{margin-bottom:10px}.match a:nth-of-type(2) .plate,.club:last-child .plate{margin-left:auto}.club .plate{margin-bottom:8px}.hero .plate{float:right;margin-left:14px}.fan .plate{float:left;margin-right:14px}
+.tile{height:78px}.round{min-height:730px}.tile .plate{position:absolute;left:50%;top:20px;width:24px;height:24px;transform:translateX(-50%)}.tile b{inset:auto 0 16px;font-size:18px}
+@container(min-width:86px){.tile .plate{top:6px;width:32px;height:32px}.tile b,.tile.won b:has(~em){inset:auto 0 18px;padding:0;font-size:21px}.tile small:nth-of-type(1){top:33px}.tile small:nth-of-type(2){bottom:33px}}
+.super .tile{height:124px}.super .tile .plate{top:24px;width:46px;height:46px}.super .tile b,.super .tile.won b:has(~em){inset:auto 0 24px;padding:0;font-size:28px}
+@media(max-width:700px){.stand .lg,#rows .lg{width:25px;height:25px}.stand td>div,.proj tbody th>div,#rows th>div{gap:6px}}
+@media(max-width:370px){.stand .lg,#rows .lg{width:20px;height:20px}.stand td>div,.proj tbody th>div,#rows th>div{gap:4px}.stand .rank{width:14px}#rows :is(a,td){font-size:13px}#odds :is(th,td){padding-inline:2px}#rows th small{font-size:12px}.bar i{width:calc(var(--w)*30px)}#odds thead :is(th,button){font-size:12px;gap:1px}}
