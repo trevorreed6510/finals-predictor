@@ -344,11 +344,11 @@ const recapView = ({g, home, away}, r) => {
 ${versus(away, home, g, r.score)}<section class="in"><h2>Top players</h2><div class="two">${r.stars.map((s, i) => `<div><h3>${esc(names[i])}</h3>${s.map(p => `<div class="row pair"><span>${esc(p[0])}<small>${[p[4] && `${p[4]} steal${p[4] > 1 ? 's' : ''}`, p[5] && `${p[5]} block${p[5] > 1 ? 's' : ''}`, `${p[6]} minutes`].filter(Boolean).join(', ')}</small></span><b>${p[1]} pts, ${p[2]} reb, ${p[3]} ast</b></div>`).join('')}</div>`).join('')}</div></section>
 <section class="in">${fold(g.id + '-stats', 'Team stats', `Shooting: ${S.fg.map(v => pct(rate(v))).join(' and ')}`, `<div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows.map(([label, k, share, better]) => vs(label, txt(S[k][0], share), txt(S[k][1], share), share ? rate(S[k][0]) : S[k][0], share ? rate(S[k][1]) : S[k][1], better, share ? S[k].map(v => pct(rate(v))).join(' and ') : '')).join('')}`)}</section><section class="in soft"><p>Box score from ESPN.</p></section>`;
 };
-// One short list: where each team ranks in the league, with the better rank in gold.
+// Five things a team can be good at, with a bar for each team. Both bars start at the same place, 30th is almost empty and 1st is full. The better one is gold.
 const FACE = [['Offense', 'off'], ['Defense', 'def'], ['Shooting', 'efg'], ['Avoiding turnovers', 'tovr'], ['Offensive rebounds', 'orb']];
-const compare = (a, b) => `<p class="soft">League rank out of 30. Gold is better.</p><div class="ranks"><div class="sidehead"><b>${named(a)}</b><b>${named(b)}</b></div>${FACE.map(([label, k]) => {
-  const r = P.teams[a].stats[k][1], q = P.teams[b].stats[k][1];
-  return `<div class="duel bare ${r < q ? 'win-a' : r > q ? 'win-b' : ''}"><b>${nth(r)}</b><span>${label}</span><b>${nth(q)}</b></div>`;
+const compare = (a, b) => `<p class="soft">A longer bar is better. 1st is the best of 30 teams.</p><div class="ranks">${FACE.map(([label, k]) => {
+  const rank = t => P.teams[t].stats[k][1], side = (t, other) => `<div class="side${rank(t) < rank(other) ? ' best' : ''}"><span>${named(t)}</span><div class="track"><i style="width:${(31 - rank(t)) / 30 * 100}%"></i></div><b>${nth(rank(t))}</b></div>`;
+  return `<div class="face"><h3>${label}</h3><div>${side(a, b)}${side(b, a)}</div></div>`;
 }).join('')}</div>`;
 // Who is out or doubtful for both teams, and what the model thinks each absence costs.
 const cost = r => r.worth < .1 ? 'little impact' : `worth ${points(r.worth)}`;

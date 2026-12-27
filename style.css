@@ -120,7 +120,9 @@ tbody th{padding:9px 4px;border-top:1px solid var(--line);font-size:16px;color:v
 .sidehead{display:flex;justify-content:space-between;font-size:18px;margin:18px 0 6px}
 .duel{display:grid;grid-template:"a l b" auto "x x x" 5px/minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .duel>b{grid-area:a;font-size:20px;line-height:1.2;font-weight:600}.duel>span{grid-area:l;text-align:center;line-height:1.25}.duel>b:nth-of-type(2){grid-area:b;text-align:right}.duel small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-.duel.bare{grid-template:"a l b" auto/minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}.ranks{max-width:560px}
+.ranks{max-width:760px;margin-top:14px}.face{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;padding:12px 0;border-top:1px solid var(--line)}.face h3{margin:0;font-size:18px}
+.side{display:grid;grid-template-columns:140px minmax(0,1fr) 44px;gap:12px;align-items:center;min-height:32px;font-variant-numeric:tabular-nums}.side b{text-align:right;font-weight:600}.side .track{grid-column:auto;height:12px}.best b{color:var(--gold)}.best .track i{background:var(--mark)}
+@media(max-width:700px){.face{grid-template-columns:minmax(0,1fr);gap:4px}.side{grid-template-columns:124px minmax(0,1fr) 38px;gap:8px}}
 /* The two bars meet in the middle: the left one is mirrored. */
 .duel .track{grid-area:x;height:5px}.duel .track:nth-of-type(1){margin-right:calc(50% + 3px);transform:scaleX(-1)}.duel .track:nth-of-type(2){margin-left:calc(50% + 3px)}
 .win-a>b:nth-of-type(1),.win-b>b:nth-of-type(2){color:var(--gold)}.win-a .track:nth-of-type(1) i,.win-b .track:nth-of-type(2) i{background:var(--mark)}
