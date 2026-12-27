@@ -33,7 +33,7 @@ section{padding-block:26px}section+section{border-top:1px solid var(--line)}
 /* bracket */
 .bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:0 clamp(6px,1.4vw,16px);margin-top:22px}
 .conf{grid-column:span 3;text-align:center;font:800 26px/1 "Saira Extra Condensed","Arial Narrow",Impact,sans-serif;padding-bottom:10px}.conf.mid{grid-column:span 1}
-a.conf{--glow:var(--red);justify-self:center;min-width:120px;padding:10px 20px 8px;margin-bottom:4px;border-radius:6px;text-decoration:none;transition:color .2s,text-shadow .25s,background .25s,transform .25s var(--ease)}a.nfc{--glow:var(--blue)}
+a.conf{--glow:var(--blue);justify-self:center;min-width:120px;padding:10px 20px 8px;margin-bottom:4px;border-radius:6px;text-decoration:none;transition:color .2s,text-shadow .25s,background .25s,transform .25s var(--ease)}a.nfc{--glow:var(--red)}
 .conf small{display:block;margin-top:5px;font:400 14px/1 "Saira Semi Condensed",Arial,sans-serif;color:var(--soft);transition:color .2s}
 a.conf:is(:hover,:focus-visible,:active){color:var(--glow);text-shadow:0 0 18px var(--glow);background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 26%,transparent),transparent);transform:translateY(-2px)}a.conf:is(:hover,:focus-visible,:active) small{color:var(--ink);text-shadow:none}
 .cols{text-decoration:none;transition:color .2s,border-color .2s;font-size:clamp(13px,2.1vw,17px);font-weight:600;text-align:center;color:var(--ink);border-bottom:1px solid var(--line);padding-block:12px 8px;white-space:nowrap}
