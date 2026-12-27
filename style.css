@@ -248,3 +248,5 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
 @media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}.links{flex-wrap:wrap;gap:0 13px}}
 @media(max-width:370px){.links{gap:0 9px}.links a{font-size:14px}}
 #team>header.in:first-child{padding-top:20px}
+.ppl{max-width:760px}.ppl th:first-child{color:var(--ink);font-size:15px}.ppl td small{white-space:normal}
+.ppl{table-layout:fixed}.ppl th:not(:first-child){width:84px}@media(max-width:700px){.ppl th:not(:first-child){width:44px}}
