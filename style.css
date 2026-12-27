@@ -250,3 +250,9 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
 #team>header.in:first-child{padding-top:20px}
 .ppl{max-width:760px}.ppl th:first-child{color:var(--ink);font-size:15px}.ppl td small{white-space:normal}
 .ppl{table-layout:fixed}.ppl th:not(:first-child){width:84px}@media(max-width:700px){.ppl th:not(:first-child){width:44px}}
+/* roster: the court and starters beside the bench; on a phone, players sit two to a row */
+.rost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:12px 0 18px}.rost .ppl{margin-top:0}.rost .ppl td{padding-block:5px;line-height:1.35}.rost .ppl th:not(:first-child){width:52px}.rost .court{margin-bottom:12px}
+@media(max-width:700px){.rost{grid-template-columns:minmax(0,1fr);gap:16px}.rost .ppl,.rost .ppl thead,.rost .ppl thead tr,.rost .ppl th:first-child{display:block!important}.rost .ppl th:not(:first-child){display:none}
+.rost .ppl tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.rost .ppl tr{display:flex;flex-wrap:wrap;gap:0 7px;align-content:flex-start;border-top:1px solid var(--line);padding:7px 0}.rost .ppl td{border:0;padding:0;font-size:13px;white-space:nowrap;text-align:left}
+.rost .ppl td:first-child{flex:0 0 100%;font-size:15px;font-weight:600;white-space:normal}.rost .ppl td:first-child small{font-weight:400}.rost .ppl td:nth-child(2){order:5}.rost .ppl td:nth-child(6){order:6}.rost .ppl tbody tr::after{content:"";flex:0 0 100%;order:4}
+.rost .ppl td:nth-child(2)::after{content:" min"}.rost .ppl td:nth-child(3)::after{content:" pts"}.rost .ppl td:nth-child(4)::after{content:" reb"}.rost .ppl td:nth-child(5)::after{content:" ast"}.rost .ppl td:nth-child(6)::before{content:"worth "}}
