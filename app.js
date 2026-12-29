@@ -259,7 +259,7 @@ const teamView = t => {
   const T = D.teams, x = T[t], p = P.teams[t], out = isOut(t);
   const stat = ([k, label, about, f], i) => { const [v, r] = p.stats[k]; return `<div class="row${r <= 8 ? ' good' : ''}"${EXPLAIN['team-' + k] ? ` data-tip="team-${k}" tabindex="0"` : ''}><span>${esc(label)}${about ? `<small>${esc(about)}</small>` : ''}</span><b>${fmt(v, f)}</b><span class="soft">${nth(r)}</span><div class="track"><i style="width:${(31 - r) / 30 * 100}%;--i:${i}"></i></div></div>`; };
   // Rates that say good or bad. Pace, three-point rate and assist rate are style, and per-game totals depend on pace.
-  const ranked = P.advanced.filter(m => !['net', 'rating', 'pace', 'tpr', 'astr'].includes(m[0])).map(m => [p.stats[m[0]][1], m[1].toLowerCase()]).sort((a, b) => a[0] - b[0]), hi = ranked.slice(0, 2), lo = ranked.slice(-2).reverse();
+  const ranked = P.advanced.filter(m => !['net', 'rating', ...STYLE].includes(m[0])).map(m => [p.stats[m[0]][1], m[1].toLowerCase()]).sort((a, b) => a[0] - b[0]), hi = ranked.slice(0, 2), lo = ranked.slice(-2).reverse();
   const missing = p.hurt.filter(r => r.out), key = missing.filter(r => r.worth >= .5), gap = x.rating - x.today;
   const health = !key.length ? 'No key players are out right now.' : `${and(key.slice(0, 4).map(r => `${r.name} (${back(r)})`))} ${key.length > 1 ? 'are' : 'is'} out.${gap >= .5 ? ` The model rates them ${points(gap)} worse without ${key.length > 1 ? 'them' : 'that player'}.` : ''}`;
   const others = p.hurt.length - Math.min(key.length, 4), more = others ? ` ${others} ${key.length ? 'other ' : ''}player${others > 1 ? 's are' : ' is'} on the injury report below.` : '';
@@ -345,12 +345,12 @@ const recapView = ({g, home, away}, r) => {
 ${versus(away, home, g, r.score)}<section class="in"><h2>Top players</h2><div class="two">${r.stars.map((s, i) => `<div><h3>${esc(names[i])}</h3>${s.map(p => `<div class="row pair"><span>${esc(p[0])}<small>${[p[4] && `${p[4]} steal${p[4] > 1 ? 's' : ''}`, p[5] && `${p[5]} block${p[5] > 1 ? 's' : ''}`, `${p[6]} minutes`].filter(Boolean).join(', ')}</small></span><b>${p[1]} pts, ${p[2]} reb, ${p[3]} ast</b></div>`).join('')}</div>`).join('')}</div></section>
 <section class="in">${fold(g.id + '-stats', 'Team stats', `Shooting: ${S.fg.map(v => pct(rate(v))).join(' and ')}`, `<div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows.map(([label, k, share, better]) => vs(label, txt(S[k][0], share), txt(S[k][1], share), share ? rate(S[k][0]) : S[k][0], share ? rate(S[k][1]) : S[k][1], better, share ? S[k].map(v => pct(rate(v))).join(' and ') : '')).join('')}`)}</section><section class="in soft"><p>Box score from ESPN.</p></section>`;
 };
-// Five things a team can be good at, with a bar for each team. Both bars start at the same place, 30th is almost empty and 1st is full. The better one is gold.
-const FACE = [['Offense', 'off'], ['Defense', 'def'], ['Shooting', 'efg'], ['Avoiding turnovers', 'tovr'], ['Offensive rebounds', 'orb']];
-const compare = (a, b) => `<p class="soft">A longer bar is better. 1st is the best of 30 teams.</p><div class="ranks">${FACE.map(([label, k]) => {
-  const rank = t => P.teams[t].stats[k][1], side = (t, other) => `<div class="side${rank(t) < rank(other) ? ' best' : ''}"><span>${named(t)}</span><div class="track"><i style="width:${(31 - rank(t)) / 30 * 100}%"></i></div><b>${nth(rank(t))}</b></div>`;
-  return `<div class="face"><h3>${label}</h3><div>${side(a, b)}${side(b, a)}</div></div>`;
-}).join('')}</div>`;
+// Every advanced stat for both teams, side by side: the number, with the league rank under it. The better one is gold, except where more isn't better, only different.
+const STYLE = ['pace', 'tpr', 'astr'];
+const compare = (a, b) => `<p class="soft">The small number is league rank out of 30. Gold is the better team. Hover over or tap a stat to see what it means.</p>${[...new Set(P.advanced.map(m => m[4]))].map(group => `<table class="nums"><thead><tr><th scope="col">${esc(group)}</th>${[a, b].map(t => `<th scope="col">${named(t)}</th>`).join('')}</tr></thead><tbody>${P.advanced.filter(m => m[4] === group).map(([k, label, about, f]) => {
+  const cell = (t, other) => { const [v, r] = P.teams[t].stats[k]; return `<td${!STYLE.includes(k) && r < P.teams[other].stats[k][1] ? ' class="best"' : ''}><b>${fmt(v, f)}</b><small>${nth(r)}</small></td>`; };
+  return `<tr><th scope="row"><span data-tip="team-${k}" tabindex="0">${esc(label)}</span><small>${esc(about)}</small></th>${cell(a, b)}${cell(b, a)}</tr>`;
+}).join('')}</tbody></table>`).join('')}`;
 // Who is out or doubtful for both teams, and what the model thinks each absence costs.
 const cost = r => r.worth < .1 ? 'little impact' : `worth ${points(r.worth)}`;
 const absent = (a, b) => `<section class="in"><h2>Out or questionable</h2><p class="soft">From today's injury report. Points are what the team loses if he sits.</p><div class="two">${[a, b].map(t => { const l = P.teams[t].hurt; return `<div><h3>${named(t)}</h3>${l.length ? l.map(r => `<div class="row pair"><span>${esc(r.name)}<small>${esc([r.status, r.what && `${r.what.toLowerCase()} injury`, r.back && back(r).replace('back', 'expected')].filter(Boolean).join(', '))}</small></span><b>${cost(r)}</b></div>`).join('') : '<p>No one listed.</p>'}</div>`; }).join('')}</div></section>`;
