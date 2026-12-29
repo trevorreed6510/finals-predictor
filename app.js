@@ -346,11 +346,12 @@ ${versus(away, home, g, r.score)}<section class="in"><h2>Top players</h2><div cl
 <section class="in">${fold(g.id + '-stats', 'Team stats', `Shooting: ${S.fg.map(v => pct(rate(v))).join(' and ')}`, `<div class="sidehead"><b>${esc(names[0])}</b><b>${esc(names[1])}</b></div>${rows.map(([label, k, share, better]) => vs(label, txt(S[k][0], share), txt(S[k][1], share), share ? rate(S[k][0]) : S[k][0], share ? rate(S[k][1]) : S[k][1], better, share ? S[k].map(v => pct(rate(v))).join(' and ') : '')).join('')}`)}</section><section class="in soft"><p>Box score from ESPN.</p></section>`;
 };
 // Every advanced stat for both teams, side by side: the number, with the league rank under it. The better one is gold, except where more isn't better, only different.
-const STYLE = ['pace', 'tpr', 'astr'];
-const compare = (a, b) => `<p class="soft">The small number is league rank out of 30. Gold is the better team. Hover over or tap a stat to see what it means.</p>${[...new Set(P.advanced.map(m => m[4]))].map(group => `<table class="nums"><thead><tr><th scope="col">${esc(group)}</th>${[a, b].map(t => `<th scope="col">${named(t)}</th>`).join('')}</tr></thead><tbody>${P.advanced.filter(m => m[4] === group).map(([k, label, about, f]) => {
+// Offense and defense stand side by side where there is room, so matching stats share a row and the style ones come last.
+const STYLE = ['pace', 'tpr', 'astr', 'otpr', 'oastr'];
+const compare = (a, b) => `<p class="soft">The small number is league rank out of 30. Gold is the better team. Hover over or tap a stat to see what it means.</p><div class="numbers">${[...new Set(P.advanced.map(m => m[4]))].map(group => `<table class="nums"><thead><tr><th scope="col">${esc(group)}</th>${[a, b].map(t => `<th scope="col">${named(t)}</th>`).join('')}</tr></thead><tbody>${P.advanced.filter(m => m[4] === group).sort((x, y) => STYLE.includes(x[0]) - STYLE.includes(y[0])).map(([k, label, about, f]) => {
   const cell = (t, other) => { const [v, r] = P.teams[t].stats[k]; return `<td${!STYLE.includes(k) && r < P.teams[other].stats[k][1] ? ' class="best"' : ''}><b>${fmt(v, f)}</b><small>${nth(r)}</small></td>`; };
   return `<tr><th scope="row"><span data-tip="team-${k}" tabindex="0">${esc(label)}</span><small>${esc(about)}</small></th>${cell(a, b)}${cell(b, a)}</tr>`;
-}).join('')}</tbody></table>`).join('')}`;
+}).join('')}</tbody></table>`).join('')}</div>`;
 // Who is out or doubtful for both teams, and what the model thinks each absence costs.
 const cost = r => r.worth < .1 ? 'little impact' : `worth ${points(r.worth)}`;
 const absent = (a, b) => `<section class="in"><h2>Out or questionable</h2><p class="soft">From today's injury report. Points are what the team loses if he sits.</p><div class="two">${[a, b].map(t => { const l = P.teams[t].hurt; return `<div><h3>${named(t)}</h3>${l.length ? l.map(r => `<div class="row pair"><span>${esc(r.name)}<small>${esc([r.status, r.what && `${r.what.toLowerCase()} injury`, r.back && back(r).replace('back', 'expected')].filter(Boolean).join(', '))}</small></span><b>${cost(r)}</b></div>`).join('') : '<p>No one listed.</p>'}</div>`; }).join('')}</div></section>`;
@@ -604,6 +605,8 @@ const EXPLAIN = {
   'team-otovr': 'How often opponents lose the ball before a shot. Higher means a more disruptive defense.',
   'team-orb': 'The share of a team\'s own missed shots that it gets back. Each one is another chance to score.',
   'team-drb': 'The share of opponents\' misses a team collects. Higher means fewer second chances for them.',
+  'team-otpr': 'How much of opponents\' shooting comes from three. It shows which shots a defense gives up, not how good it is.',
+  'team-oastr': 'The share of opponents\' baskets that came straight from a pass. Low means a defense makes them score on their own.',
   'team-astr': 'The share of made baskets that came straight from a pass. High means a team that moves the ball.',
   'player-worth': 'How many points a game the model thinks a team loses without him. It comes from box scores and minutes, so it misses most defense and spacing.',
   'player-pm': 'How much his team outscores opponents by for every 36 minutes he plays. His teammates affect it a lot.',
