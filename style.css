@@ -1,8 +1,8 @@
 :root{color-scheme:dark;--bg:#0c0c0e;--line:#2e2e34;--dim:#232328;--ink:#f6f4ee;--soft:#b3b0a7;--gold:#f7b718;--mark:#f7b718;--card:#19191d;--card2:#26262c;--edge:#55555e;--mute:#85837c;--red:#ff6b62;--blue:#7ba6ff;--yellow:#ffd05e;--ease:cubic-bezier(.2,.8,.2,1);
 --c0:#f7b718;--c1:#f6f4ee;--c2:#5ea3ff;--c3:#ff7a66;--c4:#35c2a5;--c5:#b78bff;--c6:#ff8fc7;--c7:#a6d854}
 /* Light mode. --gold is for words and thin lines, --mark for solid gold, so both stay readable. */
-.light{color-scheme:light;--bg:#faf9f5;--line:#dcd9cf;--dim:#e6e3da;--ink:#17171a;--soft:#5b5850;--gold:#7d5500;--mark:#b98200;--card:#efede6;--card2:#e4e1d7;--edge:#8f8b80;--mute:#96938a;--red:#c4261d;--blue:#1f56c4;--yellow:#7d5500;
---c0:#946400;--c1:#17171a;--c2:#1f62c9;--c3:#c43d28;--c4:#0b7f6a;--c5:#7443d1;--c6:#c02f7f;--c7:#4f7a10}
+.light{color-scheme:light;--bg:#f8f3e8;--line:#d6ccb7;--dim:#e0d7c5;--ink:#17171a;--soft:#5b5850;--gold:#7d5500;--mark:#b98200;--card:#fbf7ec;--card2:#fffdf6;--edge:#8f8b80;--mute:#96938a;--red:#c4261d;--blue:#1f56c4;--yellow:#7d5500;
+--c0:#855900;--c1:#17171a;--c2:#1f62c9;--c3:#b53420;--c4:#0a6f5d;--c5:#7443d1;--c6:#b02773;--c7:#466d0d}
 /* On a team's color, words stay light in both modes. */
 .tile,.hero,.match a,.club,.fan{--ink:#f6f4ee;--soft:#d8d6cf;--gold:#f7b718}
 :root{--ring:#7ba6ff}.light{--ring:#1f56c4}
@@ -280,3 +280,28 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
 @media(max-width:700px){.stand .lg,#rows .lg{width:25px;height:25px}.stand td>div,.proj tbody th>div,#rows th>div{gap:6px}}
 @media(max-width:370px){.stand .lg,#rows .lg{width:20px;height:20px}.stand td>div,.proj tbody th>div,#rows th>div{gap:4px}.stand .rank{width:14px}#rows :is(a,td){font-size:13px}#odds :is(th,td){padding-inline:2px}#rows th small{font-size:12px}.bar i{width:calc(var(--w)*30px)}#odds thead :is(th,button){font-size:12px;gap:1px}}
 @media(max-width:700px){.stand .spot{flex-direction:column;gap:3px;width:24px}.stand .moved{width:auto;font-size:13px}.stand .moved:empty{display:none}}
+
+/* Texture: grain on the page, with cards, tiles and buttons shaded as if they sit on it. Light mode is paper, dark mode is dark stone.
+   Each mode sets the values and the rules below are shared. The light paper matches the NFL site's. */
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .86 0 0 0 .36 -.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+--glow:#141417;--face:linear-gradient(#212126,#17171b);--face2:linear-gradient(#2b2b31,#1f1f24);--button:linear-gradient(#26262b,#17171a);
+--lift:inset 0 0 0 1px rgb(255 255 255/.06),inset 0 1px 0 rgb(255 255 255/.1),0 1px 2px rgb(0 0 0/.6),0 6px 14px -4px rgb(0 0 0/.7);
+--high:inset 0 0 0 1px rgb(255 255 255/.09),inset 0 1px 0 rgb(255 255 255/.14),0 3px 5px rgb(0 0 0/.6),0 14px 24px -6px rgb(0 0 0/.8);
+--inked:inset 0 0 0 1px rgb(255 255 255/.12),inset 0 1px 0 rgb(255 255 255/.22),inset 0 -10px 16px -10px rgb(0 0 0/.5),0 1px 2px rgb(0 0 0/.6),0 5px 10px -3px rgb(0 0 0/.6);
+--press:inset 0 1px 0 rgb(255 255 255/.1),0 1px 2px rgb(0 0 0/.6);--groove:inset 0 1px 2px rgb(0 0 0/.6)}
+.light{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .95 -.38'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+--glow:#fffaf0;--face:linear-gradient(rgb(255 255 255/.72),rgb(255 252 244/.45));--face2:linear-gradient(#fff,rgb(255 252 244/.7));--button:linear-gradient(#fffefa,#f0e7d3);
+--lift:0 0 0 1px rgb(92 68 30/.13),inset 0 1px 1px rgb(255 255 255/.9),0 1px 2px rgb(74 52 18/.16),0 6px 14px -4px rgb(74 52 18/.24);
+--high:0 0 0 1px rgb(92 68 30/.16),inset 0 1px 1px rgb(255 255 255/.9),0 3px 5px rgb(74 52 18/.16),0 14px 24px -6px rgb(74 52 18/.32);
+--inked:inset 0 0 0 1px rgb(0 0 0/.14),inset 0 1px 0 rgb(255 255 255/.38),inset 0 -10px 16px -10px rgb(0 0 0/.42),0 1px 2px rgb(74 52 18/.3),0 5px 10px -3px rgb(74 52 18/.36);
+--press:inset 0 1px 0 #fff,0 1px 2px rgb(74 52 18/.22);--groove:inset 0 1px 2px rgb(74 52 18/.35)}
+body{background:var(--grain),radial-gradient(130% 620px at 50% 0,var(--glow),transparent) no-repeat,var(--bg)}
+:is(.card,.games a,.now>a){background:var(--grain),var(--face),var(--card);box-shadow:var(--lift);transition:transform .2s var(--ease),box-shadow .2s}
+:is(.card,.games a,.now>a):hover{background:var(--grain),var(--face2),var(--card2);box-shadow:var(--high)}
+:is(.tile:not(.won),.match a,.club,.score>b:first-child){box-shadow:var(--inked)}
+:is(.grade,.verdict,.form a){box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -6px 9px -6px rgb(0 0 0/.3),0 1px 3px rgb(0 0 0/.35)}
+:is(select,#mode,.star,#chips button:not([aria-pressed=true]),#reset,#goday,.weeks a,.tools input){background:var(--button);box-shadow:var(--press)}
+:is(.hero,.fan){background-image:linear-gradient(rgb(255 255 255/.13),transparent 45%,rgb(0 0 0/.2))!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 8px 16px -8px rgb(0 0 0/.5)}
+:is(.track,.odd){box-shadow:var(--groove)}
+.adv thead,.adv .groups>*,.adv tr>:first-child{background:var(--grain),var(--bg)}
+@media print{body,:is(.card,.games a,.now>a){background:none}}
