@@ -57,9 +57,9 @@ a.conf:is(:hover,:focus-visible,:active){color:var(--glow);text-shadow:0 0 18px 
 .super .tile small:nth-of-type(1){top:9px;left:0;right:0}.super .tile small:nth-of-type(2){bottom:9px;left:0;right:0}
 .cup{background:none;border:0;padding:6px 0;cursor:pointer;display:block;margin:0 auto;width:100%;color:inherit}
 .cup svg{height:136px;display:block;margin:auto;max-width:100%;overflow:visible}
-.ball{transform-origin:30px 48px;transition:transform .5s var(--ease)}
-.shine{transform:translateX(-60px)}
-.spark{opacity:0;transform-origin:30px 28px}
+.ball{transform-origin:58.5px 114px;transition:transform .5s var(--ease)}
+.shine{transform:translateX(-80px)}
+.spark{opacity:0;transform-origin:58.5px 57px}
 
 /* tables and rows */
 table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
@@ -203,8 +203,8 @@ strong.guess{color:transparent!important;-webkit-text-stroke:1.5px var(--ink)}.l
  @keyframes growx{from{transform:scaleX(0)}}
  @keyframes draw{from{stroke-dashoffset:1}}
  @keyframes rock{0%{transform:rotate(0)}25%{transform:rotate(-14deg)}55%{transform:rotate(10deg)}80%{transform:rotate(-4deg)}to{transform:rotate(0)}}
- @keyframes sweep{to{transform:translateX(70px)}}
- @keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-14px)}35%{opacity:1}to{opacity:0;transform:rotate(var(--a)) translateY(-48px)}}
+ @keyframes sweep{to{transform:translateX(130px)}}
+ @keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-35px)}35%{opacity:1}to{opacity:0;transform:rotate(var(--a)) translateY(-119px)}}
  h1,.sub,.hero,.needs li,.games a,.match a,.clash,.card,.weeks,.score{animation:rise .5s var(--ease) both}
  .round>*{animation:rise .5s var(--ease) both;animation-delay:calc(var(--r)*140ms)}
  .needs li,.games a,.card,.score{animation-delay:calc(var(--i,0)*50ms)}
